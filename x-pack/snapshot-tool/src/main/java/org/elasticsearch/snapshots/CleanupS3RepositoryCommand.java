@@ -9,9 +9,9 @@ package org.elasticsearch.snapshots;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 
-import org.elasticsearch.ElasticsearchException;
 import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.common.Strings;
+import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Strings;
 
 public class CleanupS3RepositoryCommand extends AbstractCleanupCommand {
 
@@ -55,21 +55,21 @@ public class CleanupS3RepositoryCommand extends AbstractCleanupCommand {
         String endpoint = endpointOption.value(options);
 
         if (Strings.isNullOrEmpty(region) && Strings.isNullOrEmpty(endpoint)) {
-            throw new ElasticsearchException("region or endpoint option is required for cleaning up S3 repository");
+            throw new SnapshotToolException("region or endpoint option is required for cleaning up S3 repository");
         }
 
         if (Strings.isNullOrEmpty(region) == false && Strings.isNullOrEmpty(endpoint) == false) {
-            throw new ElasticsearchException("you must not specify both region and endpoint");
+            throw new SnapshotToolException("you must not specify both region and endpoint");
         }
 
         String accessKey = accessKeyOption.value(options);
         if (Strings.isNullOrEmpty(accessKey)) {
-            throw new ElasticsearchException("access_key option is required for cleaning up S3 repository");
+            throw new SnapshotToolException("access_key option is required for cleaning up S3 repository");
         }
 
         String secretKey = secretKeyOption.value(options);
         if (Strings.isNullOrEmpty(secretKey)) {
-            throw new ElasticsearchException("secret_key option is required for cleaning up S3 repository");
+            throw new SnapshotToolException("secret_key option is required for cleaning up S3 repository");
         }
     }
 

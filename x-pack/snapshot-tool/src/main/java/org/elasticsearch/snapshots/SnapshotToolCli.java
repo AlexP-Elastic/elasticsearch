@@ -6,15 +6,15 @@
  */
 package org.elasticsearch.snapshots;
 
-import org.elasticsearch.cli.CommandLoggingConfigurator;
-import org.elasticsearch.cli.LoggingAwareMultiCommand;
 import org.elasticsearch.cli.Terminal;
+import org.elasticsearch.snapshots.tool.LoggingAwareMultiCommand;
+import org.elasticsearch.snapshots.tool.LoggingConfigurator;
 
 public class SnapshotToolCli extends LoggingAwareMultiCommand {
 
     public SnapshotToolCli() {
         super("Tool to work with repositories and snapshots");
-        CommandLoggingConfigurator.configureLoggingWithoutConfig();
+        LoggingConfigurator.configureLoggingWithoutConfig();
         subcommands.put("cleanup_s3", new CleanupS3RepositoryCommand());
         subcommands.put("cleanup_gcs", new CleanupGCSRepositoryCommand());
     }
