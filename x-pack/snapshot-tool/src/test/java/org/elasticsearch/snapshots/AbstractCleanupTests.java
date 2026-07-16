@@ -9,14 +9,14 @@ package org.elasticsearch.snapshots;
 import org.elasticsearch.action.ActionRunnable;
 import org.elasticsearch.action.admin.cluster.snapshots.create.CreateSnapshotResponse;
 import org.elasticsearch.action.support.PlainActionFuture;
-import org.elasticsearch.cli.MockTerminal;
-import org.elasticsearch.cli.Terminal;
 import org.elasticsearch.common.settings.SecureSettings;
 import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.repositories.RepositoriesService;
 import org.elasticsearch.repositories.blobstore.BlobStoreRepository;
 import org.elasticsearch.repositories.blobstore.BlobStoreTestUtil;
+import org.elasticsearch.snapshots.tool.MockTerminal;
 import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Terminal;
 import org.elasticsearch.test.ESSingleNodeTestCase;
 
 import java.util.Collections;

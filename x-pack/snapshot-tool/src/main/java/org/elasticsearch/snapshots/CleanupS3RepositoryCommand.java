@@ -6,53 +6,35 @@
  */
 package org.elasticsearch.snapshots;
 
-import joptsimple.OptionSet;
-import joptsimple.OptionSpec;
-
-import org.elasticsearch.cli.Terminal;
 import org.elasticsearch.snapshots.tool.SnapshotToolException;
 import org.elasticsearch.snapshots.tool.Strings;
+import org.elasticsearch.snapshots.tool.Terminal;
+
+import java.util.Map;
 
 public class CleanupS3RepositoryCommand extends AbstractCleanupCommand {
 
-    private final OptionSpec<String> regionOption;
-    private final OptionSpec<String> endpointOption;
-    private final OptionSpec<String> accessKeyOption;
-    private final OptionSpec<String> secretKeyOption;
-
-    public CleanupS3RepositoryCommand() {
-        super("Command to cleanup orphaned segment files from the S3 repository");
-
-        regionOption = parser.accepts("region", "S3 region").withRequiredArg();
-
-        endpointOption = parser.accepts("endpoint", "S3 endpoint").withRequiredArg();
-
-        accessKeyOption = parser.accepts("access_key", "Access key").withRequiredArg();
-
-        secretKeyOption = parser.accepts("secret_key", "Secret key").withRequiredArg();
-    }
-
     @Override
-    protected AbstractRepository newRepository(Terminal terminal, OptionSet options) {
+    protected AbstractRepository newRepository(Terminal terminal, Map<String, String> options) {
         return new S3Repository(
             terminal,
-            safetyGapMillisOption.value(options),
-            parallelismOption.value(options),
-            bucketOption.value(options),
-            basePathOption.value(options),
-            accessKeyOption.value(options),
-            secretKeyOption.value(options),
-            endpointOption.value(options),
-            regionOption.value(options)
+            getLong(options, "safety_gap_millis"),
+            getInteger(options, "parallelism"),
+            options.get("bucket"),
+            options.get("base_path"),
+            options.get("access_key"),
+            options.get("secret_key"),
+            options.get("endpoint"),
+            options.get("region")
         );
     }
 
     @Override
-    protected void validate(OptionSet options) {
+    protected void validate(Map<String, String> options) {
         super.validate(options);
 
-        String region = regionOption.value(options);
-        String endpoint = endpointOption.value(options);
+        final String region = options.get("region");
+        final String endpoint = options.get("endpoint");
 
         if (Strings.isNullOrEmpty(region) && Strings.isNullOrEmpty(endpoint)) {
             throw new SnapshotToolException("region or endpoint option is required for cleaning up S3 repository");
@@ -62,15 +44,12 @@ public class CleanupS3RepositoryCommand extends AbstractCleanupCommand {
             throw new SnapshotToolException("you must not specify both region and endpoint");
         }
 
-        String accessKey = accessKeyOption.value(options);
-        if (Strings.isNullOrEmpty(accessKey)) {
+        if (Strings.isNullOrEmpty(options.get("access_key"))) {
             throw new SnapshotToolException("access_key option is required for cleaning up S3 repository");
         }
 
-        String secretKey = secretKeyOption.value(options);
-        if (Strings.isNullOrEmpty(secretKey)) {
+        if (Strings.isNullOrEmpty(options.get("secret_key"))) {
             throw new SnapshotToolException("secret_key option is required for cleaning up S3 repository");
         }
     }
-
 }

@@ -6,16 +6,14 @@
  */
 package org.elasticsearch.snapshots;
 
-import joptsimple.OptionSet;
-
 import org.elasticsearch.action.support.master.AcknowledgedResponse;
-import org.elasticsearch.cli.MockTerminal;
 import org.elasticsearch.common.Strings;
 import org.elasticsearch.common.settings.MockSecureSettings;
 import org.elasticsearch.common.settings.SecureSettings;
 import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.plugins.Plugin;
 import org.elasticsearch.repositories.gcs.GoogleCloudStoragePlugin;
+import org.elasticsearch.snapshots.tool.MockTerminal;
 
 import java.util.Base64;
 import java.util.Collection;
@@ -91,24 +89,22 @@ public class GCSCleanupTests extends AbstractCleanupTests {
     @Override
     protected ThrowingRunnable commandRunnable(MockTerminal terminal, Map<String, String> nonDefaultArguments) {
         final CleanupGCSRepositoryCommand command = new CleanupGCSRepositoryCommand();
-        final OptionSet options = command.getParser()
-            .parse(
-                "--safety_gap_millis",
-                nonDefaultArguments.getOrDefault("safety_gap_millis", "0"),
-                "--parallelism",
-                nonDefaultArguments.getOrDefault("parallelism", "10"),
-                "--bucket",
-                nonDefaultArguments.getOrDefault("bucket", getBucket()),
-                "--base_path",
-                nonDefaultArguments.getOrDefault("base_path", getBasePath()),
-                "--base64_credentials",
-                nonDefaultArguments.getOrDefault("base64_credentials", getBase64Credentials()),
-                "--endpoint",
-                nonDefaultArguments.getOrDefault("endpoint", getEndpoint()),
-                "--token_uri",
-                nonDefaultArguments.getOrDefault("token_uri", getTokenUri())
-            );
-        return () -> command.execute(terminal, options);
+        final String[] args = {
+            "--safety_gap_millis",
+            nonDefaultArguments.getOrDefault("safety_gap_millis", "0"),
+            "--parallelism",
+            nonDefaultArguments.getOrDefault("parallelism", "10"),
+            "--bucket",
+            nonDefaultArguments.getOrDefault("bucket", getBucket()),
+            "--base_path",
+            nonDefaultArguments.getOrDefault("base_path", getBasePath()),
+            "--base64_credentials",
+            nonDefaultArguments.getOrDefault("base64_credentials", getBase64Credentials()),
+            "--endpoint",
+            nonDefaultArguments.getOrDefault("endpoint", getEndpoint()),
+            "--token_uri",
+            nonDefaultArguments.getOrDefault("token_uri", getTokenUri()) };
+        return () -> command.run(terminal, args);
     }
 
     public void testNoCredentials() {

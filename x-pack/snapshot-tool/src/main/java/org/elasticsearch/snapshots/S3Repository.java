@@ -19,9 +19,9 @@ import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 
-import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.core.Tuple;
 import org.elasticsearch.snapshots.tool.Strings;
+import org.elasticsearch.snapshots.tool.Terminal;
+import org.elasticsearch.snapshots.tool.Tuple;
 
 import java.io.InputStream;
 import java.util.ArrayList;
