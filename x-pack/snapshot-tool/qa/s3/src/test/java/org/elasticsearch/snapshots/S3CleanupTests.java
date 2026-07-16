@@ -6,17 +6,15 @@
  */
 package org.elasticsearch.snapshots;
 
-import joptsimple.OptionSet;
-
 import com.amazonaws.services.s3.internal.Constants;
 
 import org.elasticsearch.action.support.master.AcknowledgedResponse;
-import org.elasticsearch.cli.MockTerminal;
 import org.elasticsearch.common.settings.MockSecureSettings;
 import org.elasticsearch.common.settings.SecureSettings;
 import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.plugins.Plugin;
 import org.elasticsearch.repositories.s3.S3RepositoryPlugin;
+import org.elasticsearch.snapshots.tool.MockTerminal;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -83,26 +81,24 @@ public class S3CleanupTests extends AbstractCleanupTests {
     @Override
     protected ThrowingRunnable commandRunnable(MockTerminal terminal, Map<String, String> nonDefaultArguments) {
         final CleanupS3RepositoryCommand command = new CleanupS3RepositoryCommand();
-        final OptionSet options = command.getParser()
-            .parse(
-                "--safety_gap_millis",
-                nonDefaultArguments.getOrDefault("safety_gap_millis", "0"),
-                "--parallelism",
-                nonDefaultArguments.getOrDefault("parallelism", "10"),
-                "--endpoint",
-                nonDefaultArguments.getOrDefault("endpoint", getEndpoint()),
-                "--region",
-                nonDefaultArguments.getOrDefault("region", getRegion()),
-                "--bucket",
-                nonDefaultArguments.getOrDefault("bucket", getBucket()),
-                "--base_path",
-                nonDefaultArguments.getOrDefault("base_path", getBasePath()),
-                "--access_key",
-                nonDefaultArguments.getOrDefault("access_key", getAccessKey()),
-                "--secret_key",
-                nonDefaultArguments.getOrDefault("secret_key", getSecretKey())
-            );
-        return () -> command.execute(terminal, options);
+        final String[] args = {
+            "--safety_gap_millis",
+            nonDefaultArguments.getOrDefault("safety_gap_millis", "0"),
+            "--parallelism",
+            nonDefaultArguments.getOrDefault("parallelism", "10"),
+            "--endpoint",
+            nonDefaultArguments.getOrDefault("endpoint", getEndpoint()),
+            "--region",
+            nonDefaultArguments.getOrDefault("region", getRegion()),
+            "--bucket",
+            nonDefaultArguments.getOrDefault("bucket", getBucket()),
+            "--base_path",
+            nonDefaultArguments.getOrDefault("base_path", getBasePath()),
+            "--access_key",
+            nonDefaultArguments.getOrDefault("access_key", getAccessKey()),
+            "--secret_key",
+            nonDefaultArguments.getOrDefault("secret_key", getSecretKey()) };
+        return () -> command.run(terminal, args);
     }
 
     public void testNoRegionNoEndpoint() {

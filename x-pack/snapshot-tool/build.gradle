@@ -18,12 +18,10 @@ versions << [
 ]
 
 dependencies {
-  // NOTE: this tool deliberately does NOT depend on :server. The handful of Elasticsearch helpers it used to
-  // borrow from :server have been replaced by minimal self-contained code in org.elasticsearch.snapshots.tool
-  // (see SnapshotToolException, Strings, Exceptions, RepositoryIndex, DaemonThreadFactory, LoggingConfigurator,
-  // LoggingAwareMultiCommand). We keep only :libs:elasticsearch-cli (Terminal/Command/MultiCommand, which pulls in
-  // :libs:elasticsearch-core for Tuple/Streams) as the thin, low-transitive-cost CLI boundary shared with the tests.
-  api project(":libs:elasticsearch-cli")
+  // This tool is fully self-contained: it depends on NO Elasticsearch projects. Everything it used to borrow from
+  // :server / :libs:elasticsearch-cli / :libs:elasticsearch-core is now minimal hand-rolled code under
+  // org.elasticsearch.snapshots.tool (SnapshotToolException, Strings, Exceptions, RepositoryIndex,
+  // DaemonThreadFactory, LoggingConfigurator, Terminal, Tuple, CliArgs).
   // log4j-api/core used to arrive transitively via :server; now declared explicitly (needed by log4j-1.2-api at
   // runtime and by LoggingConfigurator).
   api "org.apache.logging.log4j:log4j-api:${versions.log4j}"
@@ -82,6 +80,13 @@ dependencies {
 
 configurations.configureEach {
   exclude group: 'org.yaml', module: 'snakeyaml' // Avoid CVE: https://nvd.nist.gov/vuln/detail/cve-2022-1471
+}
+
+tasks.named('forbiddenApisMain').configure {
+  // Drop the es-server signatures (which reference Lucene classes no longer on this tool's classpath); keep the
+  // JDK signatures. The remaining System.out/System.in/System.exit usages in our Terminal/CLI are annotated with
+  // @SuppressForbidden, the same pattern elasticsearch-cli uses for a console tool.
+  replaceSignatureFiles 'jdk-signatures'
 }
 
 tasks.named("dependencyLicenses").configure {

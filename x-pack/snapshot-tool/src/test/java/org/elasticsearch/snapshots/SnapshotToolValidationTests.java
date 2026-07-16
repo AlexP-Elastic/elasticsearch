@@ -6,9 +6,7 @@
  */
 package org.elasticsearch.snapshots;
 
-import joptsimple.OptionSet;
-
-import org.elasticsearch.cli.MockTerminal;
+import org.elasticsearch.snapshots.tool.MockTerminal;
 import org.elasticsearch.test.ESTestCase;
 
 import static org.hamcrest.Matchers.containsString;
@@ -54,17 +52,15 @@ public class SnapshotToolValidationTests extends ESTestCase {
 
     private String expectS3Failure(String... args) {
         final CleanupS3RepositoryCommand command = new CleanupS3RepositoryCommand();
-        final OptionSet options = command.getParser().parse(args);
         final MockTerminal terminal = new MockTerminal();
-        final RuntimeException e = expectThrows(RuntimeException.class, () -> command.execute(terminal, options));
+        final RuntimeException e = expectThrows(RuntimeException.class, () -> command.run(terminal, args));
         return e.getMessage();
     }
 
     private String expectGcsFailure(String... args) {
         final CleanupGCSRepositoryCommand command = new CleanupGCSRepositoryCommand();
-        final OptionSet options = command.getParser().parse(args);
         final MockTerminal terminal = new MockTerminal();
-        final RuntimeException e = expectThrows(RuntimeException.class, () -> command.execute(terminal, options));
+        final RuntimeException e = expectThrows(RuntimeException.class, () -> command.run(terminal, args));
         return e.getMessage();
     }
 

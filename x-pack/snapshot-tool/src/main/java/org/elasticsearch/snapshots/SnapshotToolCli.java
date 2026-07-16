@@ -6,21 +6,62 @@
  */
 package org.elasticsearch.snapshots;
 
-import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.snapshots.tool.LoggingAwareMultiCommand;
 import org.elasticsearch.snapshots.tool.LoggingConfigurator;
+import org.elasticsearch.snapshots.tool.SuppressForbidden;
+import org.elasticsearch.snapshots.tool.Terminal;
 
-public class SnapshotToolCli extends LoggingAwareMultiCommand {
+import java.util.Arrays;
 
-    public SnapshotToolCli() {
-        super("Tool to work with repositories and snapshots");
+public final class SnapshotToolCli {
+
+    private SnapshotToolCli() {}
+
+    @SuppressForbidden(reason = "a CLI tool sets the process exit code via System.exit")
+    public static void main(String[] args) {
         LoggingConfigurator.configureLoggingWithoutConfig();
-        subcommands.put("cleanup_s3", new CleanupS3RepositoryCommand());
-        subcommands.put("cleanup_gcs", new CleanupGCSRepositoryCommand());
+        System.exit(run(Terminal.DEFAULT, args));
     }
 
-    public static void main(String[] args) throws Exception {
-        exit(new SnapshotToolCli().main(args, Terminal.DEFAULT));
+    // package-private for testing
+    static int run(Terminal terminal, String[] args) {
+        if (args.length == 0) {
+            printHelp(terminal);
+            return 1;
+        }
+        final String subcommand = args[0];
+        if (subcommand.equals("-h") || subcommand.equals("--help")) {
+            printHelp(terminal);
+            return 0;
+        }
+
+        final AbstractCleanupCommand command;
+        switch (subcommand) {
+            case "cleanup_s3":
+                command = new CleanupS3RepositoryCommand();
+                break;
+            case "cleanup_gcs":
+                command = new CleanupGCSRepositoryCommand();
+                break;
+            default:
+                terminal.println("ERROR: unknown command [" + subcommand + "]");
+                printHelp(terminal);
+                return 1;
+        }
+
+        try {
+            command.run(terminal, Arrays.copyOfRange(args, 1, args.length));
+            return 0;
+        } catch (Exception e) {
+            terminal.println("ERROR: " + e.getMessage());
+            return 1;
+        }
     }
 
+    private static void printHelp(Terminal terminal) {
+        terminal.println("Tool to work with repositories and snapshots");
+        terminal.println("");
+        terminal.println("Commands:");
+        terminal.println("  cleanup_s3   Cleanup orphaned segment files from an S3 repository");
+        terminal.println("  cleanup_gcs  Cleanup orphaned segment files from a GCS repository");
+    }
 }

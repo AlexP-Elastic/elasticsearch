@@ -6,11 +6,11 @@
  */
 package org.elasticsearch.snapshots;
 
-import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.core.Tuple;
 import org.elasticsearch.snapshots.tool.DaemonThreadFactory;
 import org.elasticsearch.snapshots.tool.RepositoryIndex;
 import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Terminal;
+import org.elasticsearch.snapshots.tool.Tuple;
 
 import java.io.IOException;
 import java.io.InputStream;

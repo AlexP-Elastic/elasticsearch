@@ -6,9 +6,9 @@
  */
 package org.elasticsearch.snapshots;
 
-import org.elasticsearch.cli.MockTerminal;
-import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.core.Tuple;
+import org.elasticsearch.snapshots.tool.MockTerminal;
+import org.elasticsearch.snapshots.tool.Terminal;
+import org.elasticsearch.snapshots.tool.Tuple;
 import org.elasticsearch.test.ESTestCase;
 
 import java.io.ByteArrayInputStream;

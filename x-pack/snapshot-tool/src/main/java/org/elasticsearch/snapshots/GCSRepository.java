@@ -20,11 +20,11 @@ import com.google.cloud.storage.StorageBatch;
 import com.google.cloud.storage.StorageException;
 import com.google.cloud.storage.StorageOptions;
 
-import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.core.Tuple;
 import org.elasticsearch.snapshots.tool.Exceptions;
 import org.elasticsearch.snapshots.tool.SnapshotToolException;
 import org.elasticsearch.snapshots.tool.Strings;
+import org.elasticsearch.snapshots.tool.Terminal;
+import org.elasticsearch.snapshots.tool.Tuple;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
