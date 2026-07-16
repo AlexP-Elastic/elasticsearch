@@ -98,11 +98,8 @@ tasks.named('thirdPartyAudit').configure {
   enabled = false
 }
 
-// TODO: Investigate using the new Gradle test-fixture plugin here after the upgrade to 5.6
-// There is only AbstractCleanupTests class in test directory and it's abstract
-tasks.named("test").configure {
-  it.enabled = false
-}
+// The abstract AbstractCleanupTests (an ESSingleNodeTestCase) is exercised via the qa: modules. The unit tests
+// added here (SnapshotToolCleanupTests / SnapshotToolValidationTests) are node-free and run in this task directly.
 tasks.named("testingConventions").configure {
   it.enabled = false
 }
