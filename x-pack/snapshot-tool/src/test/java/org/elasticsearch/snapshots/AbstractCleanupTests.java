@@ -6,7 +6,6 @@
  */
 package org.elasticsearch.snapshots;
 
-import org.elasticsearch.ElasticsearchException;
 import org.elasticsearch.action.ActionRunnable;
 import org.elasticsearch.action.admin.cluster.snapshots.create.CreateSnapshotResponse;
 import org.elasticsearch.action.support.PlainActionFuture;
@@ -17,6 +16,7 @@ import org.elasticsearch.common.settings.Settings;
 import org.elasticsearch.repositories.RepositoriesService;
 import org.elasticsearch.repositories.blobstore.BlobStoreRepository;
 import org.elasticsearch.repositories.blobstore.BlobStoreTestUtil;
+import org.elasticsearch.snapshots.tool.SnapshotToolException;
 import org.elasticsearch.test.ESSingleNodeTestCase;
 
 import java.util.Collections;
@@ -82,7 +82,7 @@ public abstract class AbstractCleanupTests extends ESSingleNodeTestCase {
 
         try {
             command.run();
-        } catch (ElasticsearchException e) {
+        } catch (SnapshotToolException e) {
             if (abort && e.getMessage().contains("Aborted by user")) {
                 return terminal;
             } else {
@@ -96,7 +96,7 @@ public abstract class AbstractCleanupTests extends ESSingleNodeTestCase {
     }
 
     protected void expectThrows(ThrowingRunnable runnable, String message) {
-        ElasticsearchException ex = expectThrows(ElasticsearchException.class, runnable);
+        SnapshotToolException ex = expectThrows(SnapshotToolException.class, runnable);
         assertThat(ex.getMessage(), containsString(message));
     }
 

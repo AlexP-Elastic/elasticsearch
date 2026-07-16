@@ -20,12 +20,11 @@ import com.google.cloud.storage.StorageBatch;
 import com.google.cloud.storage.StorageException;
 import com.google.cloud.storage.StorageOptions;
 
-import org.elasticsearch.ElasticsearchException;
-import org.elasticsearch.ExceptionsHelper;
 import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.common.Strings;
 import org.elasticsearch.core.Tuple;
-import org.elasticsearch.repositories.blobstore.BlobStoreRepository;
+import org.elasticsearch.snapshots.tool.Exceptions;
+import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Strings;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -108,7 +107,7 @@ public class GCSRepository extends AbstractRepository {
         long maxGeneration = -1;
         Date timestamp = null;
 
-        final String indexFilePrefix = fullPath(BlobStoreRepository.INDEX_FILE_PREFIX);
+        final String indexFilePrefix = fullPath(INDEX_FILE_PREFIX);
 
         for (Blob blob : storage.get(bucket)
             .list(Storage.BlobListOption.currentDirectory(), Storage.BlobListOption.prefix(indexFilePrefix))
@@ -136,7 +135,7 @@ public class GCSRepository extends AbstractRepository {
 
     @Override
     protected boolean isBlobNotFoundException(Exception e) {
-        final Throwable unwrapped = ExceptionsHelper.unwrap(e, StorageException.class);
+        final Throwable unwrapped = Exceptions.unwrap(e, StorageException.class);
         if (unwrapped instanceof StorageException) {
             return ((StorageException) unwrapped).getCode() == HTTP_NOT_FOUND;
         }
@@ -199,7 +198,7 @@ public class GCSRepository extends AbstractRepository {
         batch.submit();
 
         if (ioe.get() != null) {
-            throw new ElasticsearchException("Exception when deleting blobs [" + failedBlobs + "]", ioe.get());
+            throw new SnapshotToolException("Exception when deleting blobs [" + failedBlobs + "]", ioe.get());
         }
         assert failedBlobs.isEmpty();
     }

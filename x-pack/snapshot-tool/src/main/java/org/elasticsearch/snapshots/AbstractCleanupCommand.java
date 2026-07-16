@@ -10,11 +10,11 @@ import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 
-import org.elasticsearch.ElasticsearchException;
 import org.elasticsearch.cli.Command;
-import org.elasticsearch.cli.CommandLoggingConfigurator;
 import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.common.Strings;
+import org.elasticsearch.snapshots.tool.LoggingConfigurator;
+import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Strings;
 
 public abstract class AbstractCleanupCommand extends Command {
     protected final OptionSpec<Long> safetyGapMillisOption;
@@ -23,7 +23,7 @@ public abstract class AbstractCleanupCommand extends Command {
     protected final OptionSpec<String> basePathOption;
 
     public AbstractCleanupCommand(String description) {
-        super(description, CommandLoggingConfigurator::configureLoggingWithoutConfig);
+        super(description, LoggingConfigurator::configureLoggingWithoutConfig);
 
         bucketOption = parser.accepts("bucket", "Bucket name").withRequiredArg();
 
@@ -57,23 +57,23 @@ public abstract class AbstractCleanupCommand extends Command {
     protected void validate(OptionSet options) {
         String bucket = bucketOption.value(options);
         if (Strings.isNullOrEmpty(bucket)) {
-            throw new ElasticsearchException("bucket option is required for cleaning up repository");
+            throw new SnapshotToolException("bucket option is required for cleaning up repository");
         }
 
         String basePath = basePathOption.value(options);
         if (basePath.endsWith("/")) {
-            throw new ElasticsearchException("there should be no trailing slash in the base path");
+            throw new SnapshotToolException("there should be no trailing slash in the base path");
         }
 
         Long safetyGapMillis = safetyGapMillisOption.value(options);
 
         if (safetyGapMillis != null && safetyGapMillis < 0L) {
-            throw new ElasticsearchException("safety_gap_millis should be non-negative");
+            throw new SnapshotToolException("safety_gap_millis should be non-negative");
         }
 
         Integer parallelism = parallelismOption.value(options);
         if (parallelism != null && parallelism < 1) {
-            throw new ElasticsearchException("parallelism should be at least 1");
+            throw new SnapshotToolException("parallelism should be at least 1");
         }
     }
 }

@@ -18,10 +18,16 @@ versions << [
 ]
 
 dependencies {
-  api(project(":server")) {
-    exclude group: 'com.fasterxml.jackson.core'
-  }
+  // NOTE: this tool deliberately does NOT depend on :server. The handful of Elasticsearch helpers it used to
+  // borrow from :server have been replaced by minimal self-contained code in org.elasticsearch.snapshots.tool
+  // (see SnapshotToolException, Strings, Exceptions, RepositoryIndex, DaemonThreadFactory, LoggingConfigurator,
+  // LoggingAwareMultiCommand). We keep only :libs:elasticsearch-cli (Terminal/Command/MultiCommand, which pulls in
+  // :libs:elasticsearch-core for Tuple/Streams) as the thin, low-transitive-cost CLI boundary shared with the tests.
   api project(":libs:elasticsearch-cli")
+  // log4j-api/core used to arrive transitively via :server; now declared explicitly (needed by log4j-1.2-api at
+  // runtime and by LoggingConfigurator).
+  api "org.apache.logging.log4j:log4j-api:${versions.log4j}"
+  api "org.apache.logging.log4j:log4j-core:${versions.log4j}"
   testImplementation(project(":test:framework")) {
     exclude group: 'com.fasterxml.jackson.core'
   }
@@ -91,6 +97,7 @@ tasks.named("dependencyLicenses").configure {
   mapping from: /http.*/, to: 'httpclient'
   mapping from: /protobuf.*/, to: 'protobuf'
   mapping from: /proto-google.*/, to: 'proto-google'
+  mapping from: /log4j-.*/, to: 'log4j'
 }
 
 tasks.named('thirdPartyAudit').configure {
@@ -98,11 +105,8 @@ tasks.named('thirdPartyAudit').configure {
   enabled = false
 }
 
-// TODO: Investigate using the new Gradle test-fixture plugin here after the upgrade to 5.6
-// There is only AbstractCleanupTests class in test directory and it's abstract
-tasks.named("test").configure {
-  it.enabled = false
-}
+// The abstract AbstractCleanupTests (an ESSingleNodeTestCase) is exercised via the qa: modules. The unit tests
+// added here (SnapshotToolCleanupTests / SnapshotToolValidationTests) are node-free and run in this task directly.
 tasks.named("testingConventions").configure {
   it.enabled = false
 }

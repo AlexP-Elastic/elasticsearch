@@ -9,9 +9,9 @@ package org.elasticsearch.snapshots;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 
-import org.elasticsearch.ElasticsearchException;
 import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.common.Strings;
+import org.elasticsearch.snapshots.tool.SnapshotToolException;
+import org.elasticsearch.snapshots.tool.Strings;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -38,7 +38,7 @@ public class CleanupGCSRepositoryCommand extends AbstractCleanupCommand {
 
         String encodedCredentials = base64CredentialsOption.value(options);
         if (Strings.isNullOrEmpty(encodedCredentials)) {
-            throw new ElasticsearchException("base64_credentials option is required for cleaning up GCS repository");
+            throw new SnapshotToolException("base64_credentials option is required for cleaning up GCS repository");
         }
     }
 

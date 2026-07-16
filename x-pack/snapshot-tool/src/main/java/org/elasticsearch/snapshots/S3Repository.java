@@ -20,9 +20,8 @@ import com.amazonaws.services.s3.model.ObjectListing;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
 
 import org.elasticsearch.cli.Terminal;
-import org.elasticsearch.common.Strings;
 import org.elasticsearch.core.Tuple;
-import org.elasticsearch.repositories.blobstore.BlobStoreRepository;
+import org.elasticsearch.snapshots.tool.Strings;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -68,8 +67,8 @@ public class S3Repository extends AbstractRepository {
 
     @Override
     public Tuple<Long, Date> getLatestIndexIdAndTimestamp() {
-        ObjectListing listing = client.listObjects(bucket, fullPath(BlobStoreRepository.INDEX_FILE_PREFIX));
-        int prefixLength = fullPath(BlobStoreRepository.INDEX_FILE_PREFIX).length();
+        ObjectListing listing = client.listObjects(bucket, fullPath(INDEX_FILE_PREFIX));
+        int prefixLength = fullPath(INDEX_FILE_PREFIX).length();
         long maxGeneration = -1;
         Date timestamp = null;
         while (true) {
