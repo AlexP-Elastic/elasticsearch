@@ -1,0 +1,10 @@
+{
+  "min_version": "7.6.0",
+  "snapshots": [
+    { "name": "snap-1", "uuid": "snap-1-uuid", "state": 1 }
+  ],
+  "indices": {
+    "golden-index-a": { "id": "idx-a-id", "snapshots": [ "snap-1-uuid" ] },
+    "golden-index-b": { "id": "idx-b-id", "snapshots": [ "snap-1-uuid" ] }
+  }
+}
